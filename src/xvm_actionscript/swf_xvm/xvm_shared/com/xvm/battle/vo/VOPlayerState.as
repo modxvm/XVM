@@ -382,6 +382,10 @@ package com.xvm.battle.vo
             // AMMO_BAY_DESTROYED = -5
             // AMMO_BAY_EXPLODED = -13
             // TURRET_DETACHED = -29
+
+            // NOTE: In Frontline the vehicle who got their vehicle ammorack blownup 
+            // gets isBlown state but doesn't get refreshed as it causes perma 
+            // blownup status show up in VMs
             _isBlown = value <= -5;
             if (value < 0)
                 value = 0;
