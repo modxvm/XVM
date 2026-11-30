@@ -25,20 +25,7 @@ package com.xvm.battle
                 BattleXvmView                   // BattleXvmView should be loaded last (implements invalidation methods)
             ],
             // WG
-            "FortRushBattlePage": [
-                SixthSenseXvmView,
-                BattleXvmView                   // BattleXvmView should be loaded last (implements invalidation methods)
-            ],
-            "HalloweenBattlePage": [
-                SixthSenseXvmView,
-                BattleXvmView                   // BattleXvmView should be loaded last (implements invalidation methods)
-            ],
             "LastStandBattlePage": [
-                SixthSenseXvmView,
-                BattleXvmView                   // BattleXvmView should be loaded last (implements invalidation methods)
-            ],
-            // Lesta
-            "portalBattlePage": [
                 SixthSenseXvmView,
                 BattleXvmView                   // BattleXvmView should be loaded last (implements invalidation methods)
             ]
