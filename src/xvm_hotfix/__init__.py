@@ -72,7 +72,8 @@ def owg_module_init():
     if not __initialized:
         overrideMethod(CustomFilesCache, '_CustomFilesCache__onReadLocalFile')(_CustomFilesCache__onReadLocalFile)
         if IS_LESTA:
-            overrideMethod(DamageLogPanel, '_isDamageSettingEnabled')(_DamageLogPanel_isDamageSettingEnabled)
+            isDamageSettingEnabledAttr = '_isDamageSettingEnabled' if hasattr(DamageLogPanel, '_isDamageSettingEnabled') else '_DamageLogPanel__isDamageSettingEnabled'
+            overrideMethod(DamageLogPanel, isDamageSettingEnabledAttr)(_DamageLogPanel_isDamageSettingEnabled)
 
         if IS_CT:
             overrideMethod(debug_utils, '_doLog')(_doLog)
