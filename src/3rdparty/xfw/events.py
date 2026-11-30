@@ -3,10 +3,26 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 Copyright (c) 2013-2026 XVM Contributors
 """
 
-from logger import *
+#
+# Imports
+#
 
-#####################################################################
+# stdlib
+import logging
+
+
+
+#
+# Globals
+#
+
+_logger = logging.getLogger(__name__)
+
+
+
+#
 # EventHook
+#
 
 class EventHook(object):
 
@@ -32,8 +48,10 @@ class EventHook(object):
                 self -= theHandler
 
 
-#####################################################################
-# Register events
+
+#
+# RegisterEvent
+#
 
 def _RegisterEvent(handler, cls, method, prepend=False):
     evt = '__event_%i_%s' % ((1 if prepend else 0), method)
@@ -50,6 +68,7 @@ def _RegisterEvent(handler, cls, method, prepend=False):
         setattr(cls, method, l)
     e += handler
 
+
 def __event_handler(prepend, e, m, *a, **k):
     try:
         if prepend:
@@ -59,8 +78,14 @@ def __event_handler(prepend, e, m, *a, **k):
             r = m(*a, **k)
             e.fire(*a, **k)
         return r
-    except:
-        logtrace(__file__)
+    except Exception:
+        _logger.exception('Error in event handler: ')
+
+
+
+#
+# Overriders
+#
 
 def _override(cls, method, newm):
     orig = getattr(cls, method)
@@ -69,16 +94,19 @@ def _override(cls, method, newm):
     else:
         setattr(cls, method, property(newm))
 
+
 def _OverrideMethod(handler, cls, method):
     orig = getattr(cls, method)
     newm = lambda *a, **k: handler(orig, *a, **k)
     newm.__name__ = method
     _override(cls, method, newm)
 
+
 def _OverrideStaticMethod(handler, cls, method):
     orig = getattr(cls, method)
     newm = staticmethod(lambda *a, **k: handler(orig, *a, **k))
     _override(cls, method, newm)
+
 
 def _OverrideClassMethod(handler, cls, method):
     orig = getattr(cls, method)
@@ -86,8 +114,10 @@ def _OverrideClassMethod(handler, cls, method):
     _override(cls, method, newm)
 
 
-#####################################################################
+
+#
 # Decorators
+#
 
 def _hook_decorator(func):
     def decorator1(*a, **k):
