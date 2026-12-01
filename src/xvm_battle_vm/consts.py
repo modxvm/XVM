@@ -33,6 +33,7 @@ UNSUPPORTED_GUI_TYPES = [
     100,
     102, # constants.ARENA_GUI_TYPE.LAST_STAND (WG 2.2.1 PvE event)
     104, # constants.ARENA_GUI_TYPE.STORY_MODE_REGULAR (WG 1.25 PvE event)
+    106, # constants.ARENA_GUI_TYPE.GRINCH (WG 2.4.2.1 event)
     300, # constants.ARENA_GUI_TYPE.COSMIC_EVENT (Lesta 1.25.0.0)
 ]
 

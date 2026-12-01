@@ -71,6 +71,7 @@ class XfwArenaGuiType:
     STORY_MODE_ONBOARDING = 100 # _ONBOARDING (WG 1.25) / STORY_MODE (Lesta)
     LAST_STAND = 102 # WG 2.2.1
     STORY_MODE_REGULAR = 104 # WG 1.25
+    GRINCH = 106 # WG 2.4.2.1
     COSMIC_EVENT = 300 # Lesta 1.25
     RTS_RANGE = (ARENA_GUI_TYPE.RTS, ARENA_GUI_TYPE.RTS_TRAINING, ARENA_GUI_TYPE.RTS_BOOTCAMP, )
     COMP7_RANGE = (ARENA_GUI_TYPE.COMP7, TOURNAMENT_COMP7, TRAINING_COMP7, COMP7_LIGHT, )
@@ -78,7 +79,7 @@ class XfwArenaGuiType:
     EVENT_RANGE = (ARENA_GUI_TYPE.EVENT_BATTLES, WINBACK, LAST_STAND, )
     # List for event battles to ignore basic XVM features (clock and sixth sense)
     # Mainly used for special events with GF usage in battle
-    EVENT_SPECIAL_RANGE = (COSMIC_EVENT, )
+    EVENT_SPECIAL_RANGE = (COSMIC_EVENT, GRINCH, )
 
 _BATTLE_PACKAGES_MAP = {
     ARENA_GUI_TYPE.RANKED: ['as_battle_ranked'],
