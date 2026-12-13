@@ -12,7 +12,9 @@ package com.xvm.vehiclemarkers.ui
     import com.xvm.battle.vo.*;
     import com.xvm.vehiclemarkers.ui.components.*;
     import com.xvm.vo.*;
+    import flash.display.DisplayObject;
     import flash.events.*;
+    import flash.geom.Rectangle;
     import net.wg.data.constants.Values;
     import net.wg.gui.battle.battleRoyale.views.components.fullStats.nationsVehiclesCounter.BattleRoyaleNationsVehiclesCounter;
     import net.wg.gui.battle.views.vehicleMarkers.VehicleMarkersConstants;
@@ -72,8 +74,16 @@ package com.xvm.vehiclemarkers.ui
 
         override public function setVehicleInfo(vClass:String, vIconSource:String, vType:String, vLevel:int,  pFullName:String, pName:String, pClan:String, pRegion:String, maxHealth:int, entityName:String, hunt:Boolean, squadIndex:int, locSecString:String, param13:String="", param14:int=0):void
         {
+            var iconName:String = vIconSource.substr(vIconSource.lastIndexOf("/") + 1).replace(".png", "");
+            CLIENT::LESTA {
+                if (playerName != null && (playerName != pName || vehicleIconName != iconName) &&
+                    statTrack && statTrack.isAnimationPlaying())
+                {
+                    hideStatTrackMarker(true);
+                }
+            }
             super.setVehicleInfo.apply(this, arguments);
-            vehicleIconName = vIconSource.substr(vIconSource.lastIndexOf("/") + 1).replace(".png", "");
+            vehicleIconName = iconName;
             this.playerName = pName;
             this.maxHealth = maxHealth;
             vehicleID = BattleState.getVehicleIDByPlayerName(playerName);
@@ -100,7 +110,7 @@ package com.xvm.vehiclemarkers.ui
                 if (playerState)
                 {
                     setupVehicleIcon();
-                    dispatchEvent(new XvmVehicleMarkerEvent(XvmVehicleMarkerEvent.UPDATE, playerState, exInfo));
+                    updateLayout(XvmVehicleMarkerEvent.UPDATE, playerState);
                     if (playerState.damageInfo != null)
                     {
                         dispatchEvent(new XvmVehicleMarkerEvent(XvmVehicleMarkerEvent.UPDATE_HEALTH, playerState, exInfo));
@@ -258,12 +268,12 @@ package com.xvm.vehiclemarkers.ui
 
         override public function setIsStickyAndOutOfScreen(isStickyAndOutOfScreen:Boolean):void
         {
-            super.setIsStickyAndOutOfScreen(isStickyAndOutOfScreen);
             this.isStickyAndOutOfScreen = isStickyAndOutOfScreen;
+            super.setIsStickyAndOutOfScreen(isStickyAndOutOfScreen);
             var playerState:VOPlayerState = BattleState.get(vehicleID);
             if (playerState)
             {
-                dispatchEvent(new XvmVehicleMarkerEvent(XvmVehicleMarkerEvent.UPDATE, playerState, exInfo));
+                updateLayout(XvmVehicleMarkerEvent.UPDATE, playerState);
             }
         }
 
@@ -305,6 +315,78 @@ package com.xvm.vehiclemarkers.ui
                 initialLayoutDone = true;
                 super.updateMarkerSettings();
             }
+            CLIENT::LESTA {
+                syncStatTrack();
+            }
+        }
+
+        public function get isStatTrackVisible():Boolean
+        {
+            CLIENT::LESTA {
+                return statTrack != null && statTrack.visible;
+            }
+            CLIENT::WG {
+                return false;
+            }
+        }
+
+        private function updateLayout(type:String, playerState:VOPlayerState):void
+        {
+            dispatchEvent(new XvmVehicleMarkerEvent(type, playerState, exInfo));
+            CLIENT::LESTA {
+                if (isStatTrackVisible)
+                {
+                    layoutStatTrack();
+                }
+            }
+        }
+
+        CLIENT::LESTA {
+            private function syncStatTrack():void
+            {
+                if (!statTrack || !actionMarkerComponent || !hoverMarkerComponent)
+                {
+                    return;
+                }
+
+                var show:Boolean = !isStickyAndOutOfScreen && statTrack.isAnimationPlaying();
+                if (statTrack.visible != show)
+                {
+                    statTrack.visible = show;
+                    actionMarkerComponent.updateVisibility();
+                    hoverMarkerComponent.updateVisibility();
+                }
+                if (show)
+                {
+                    layoutStatTrack();
+                }
+            }
+
+            private function layoutStatTrack():void
+            {
+                if (!statTrack.parent)
+                {
+                    return;
+                }
+
+                var top:Number = 0;
+                for (var i:int = 0; i < numChildren; ++i)
+                {
+                    var part:DisplayObject = getChildAt(i);
+                    if (part == statTrack || !part.visible || part.alpha == 0 ||
+                        (part == statusContainer && !statusContainer.isVisible()))
+                    {
+                        continue;
+                    }
+                    var bounds:Rectangle = part.getBounds(statTrack.parent);
+                    if (!bounds.isEmpty())
+                    {
+                        top = Math.min(top, bounds.top);
+                    }
+                }
+                // Use the idle artwork as a stable anchor throughout both fades.
+                statTrack.y += top - statTrack.idle.getBounds(statTrack.parent).bottom;
+            }
         }
 
         override public function get markerSettings():Object
@@ -319,7 +401,7 @@ package com.xvm.vehiclemarkers.ui
             var playerState:VOPlayerState = BattleState.get(vehicleID);
             if (playerState)
             {
-                dispatchEvent(new XvmVehicleMarkerEvent(XvmVehicleMarkerEvent.EX_INFO, playerState, exInfo));
+                updateLayout(XvmVehicleMarkerEvent.EX_INFO, playerState);
             }
         }
 

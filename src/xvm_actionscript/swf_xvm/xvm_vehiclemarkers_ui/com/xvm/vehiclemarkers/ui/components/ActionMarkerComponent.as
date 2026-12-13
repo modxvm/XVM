@@ -13,6 +13,8 @@ package com.xvm.vehiclemarkers.ui.components
 
     public final class ActionMarkerComponent extends VehicleMarkerComponentBase implements IVehicleMarkerComponent
     {
+        private var enabled:Boolean = false;
+
         public final function ActionMarkerComponent(marker:XvmVehicleMarker)
         {
             super(marker);
@@ -33,16 +35,21 @@ package com.xvm.vehiclemarkers.ui.components
         public final function update(e:XvmVehicleMarkerEvent):void
         {
             var cfg:CMarkersActionMarker = e.cfg.actionMarker;
-            var visible:Boolean = cfg.enabled;
-            var marker_actionMarker:VehicleActionMarker = marker.actionMarker;
-            marker_actionMarker.visible = visible;
-            if (visible)
+            enabled = cfg.enabled;
+            updateVisibility();
+            if (enabled)
             {
+                var marker_actionMarker:VehicleActionMarker = marker.actionMarker;
                 var playerState:VOPlayerState = e.playerState;
                 marker_actionMarker.x = Macros.FormatNumber(cfg.x, playerState);
                 marker_actionMarker.y = Macros.FormatNumber(cfg.y, playerState);
                 marker_actionMarker.alpha = Macros.FormatNumber(cfg.alpha, playerState) / 100.0;
             }
+        }
+
+        public function updateVisibility():void
+        {
+            marker.actionMarker.visible = enabled && !marker.isStatTrackVisible;
         }
     }
 }

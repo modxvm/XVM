@@ -41,7 +41,7 @@ package com.xvm.vehiclemarkers.ui.components
         {
             var cfg:CMarkersHoverMarker = e.cfg.hoverMarker;
             enabled = cfg.enabled;
-            activateHover(isHover); // force refresh on ExInfo change
+            updateVisibility();
             if (enabled)
             {
                 var playerState:VOPlayerState = e.playerState;
@@ -60,7 +60,12 @@ package com.xvm.vehiclemarkers.ui.components
         public function activateHover(value:Boolean):void
         {
             isHover = value;
-            hoverMarker.visible = isHover && enabled;
+            updateVisibility();
+        }
+
+        public function updateVisibility():void
+        {
+            hoverMarker.visible = isHover && enabled && !marker.isStatTrackVisible;
         }
 
     }
