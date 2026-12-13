@@ -31,6 +31,7 @@ package com.xvm.vehiclemarkers.ui
         private var playerName:String = null;
         private var curHealth:Number = NaN;
         private var maxHealth:int = 0;
+        private var initialLayoutDone:Boolean = false;
 
         private var actionMarkerComponent:ActionMarkerComponent = null;
         private var hoverMarkerComponent:HoverMarkerComponent = null;
@@ -296,19 +297,14 @@ package com.xvm.vehiclemarkers.ui
             }
         }
 
-        private var _xvm_active_called:Boolean = false;
-
-        /**
-         * Allow only one updateMarkerSettings() call from the original code (to hide controls)
-         */
-        public final function xvm_active():Boolean
+        override protected function updateMarkerSettings():void
         {
-            if (!_xvm_active_called)
+            // Apply the disabled native settings once. XVM owns the layout afterwards.
+            if (!initialLayoutDone)
             {
-                _xvm_active_called = true;
-                return false;
+                initialLayoutDone = true;
+                super.updateMarkerSettings();
             }
-            return true;
         }
 
         override public function get markerSettings():Object

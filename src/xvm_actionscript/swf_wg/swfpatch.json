@@ -21,7 +21,6 @@
         {
             "file": "battleVehicleMarkersApp.swf",
             "patches": [
-                "battleVehicleMarkersApp.vm.patch",
                 "battleVehicleMarkersApp.vma.patch",
                 "battleVehicleMarkersApp.vmm.patch"
             ],
